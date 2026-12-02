@@ -11,7 +11,7 @@ export const th: DeepPartial<Dict> = {
     skills: "ทักษะ",
     experience: "ประสบการณ์",
     projects: "ผลงาน",
-    notes: "บันทึก",
+    blog: "บล็อก",
     contact: "ติดต่อ",
     menu: "เมนู",
     downloadCv: "ดาวน์โหลด CV",
@@ -32,7 +32,7 @@ export const th: DeepPartial<Dict> = {
   skills: { eyebrow: "เครื่องมือประจำวัน", title: "ทักษะทางเทคนิค" },
   experience: { eyebrow: "ตำแหน่งงานและการฝึกงาน", title: "ประสบการณ์" },
   projects: { eyebrow: "กรณีศึกษาทางวิศวกรรม", title: "ผลงานที่คัดสรร", placeholderLabel: "ตัวอย่าง" },
-  notes: { eyebrow: "เขียนเพื่อคิดให้ชัด", title: "บันทึกทางวิศวกรรม", placeholderLabel: "ตัวอย่าง" },
+  blog: { eyebrow: "งานเขียน", title: "บทความล่าสุด", allPosts: "ทั้งหมด {n} บทความ", pageTitle: "บล็อก", tabs: { all: "บทความทั้งหมด", shelves: "ชั้นหนังสือ" }, readPost: "อ่านบทความ", latest: "ล่าสุด", newLabel: "ใหม่", placeholderLabel: "ตัวอย่าง", minRead: "นาที", posts: "บทความ", post: "บทความ", onThisPage: "ในหน้านี้", copyLink: "คัดลอกลิงก์", copied: "คัดลอกแล้ว", backToTop: "กลับขึ้นด้านบน", older: "บทความก่อนหน้า", newer: "บทความถัดไป" },
   contact: {
     eyebrow: "ตอบกลับภายใน 24 ชั่วโมง",
     title: "ติดต่อ",

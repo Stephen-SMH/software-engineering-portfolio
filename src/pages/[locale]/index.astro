@@ -9,12 +9,14 @@ import Hero from "@/components/Hero.astro";
 import LangSwitcher from "@/components/LangSwitcher.astro";
 import { Nav } from "@/components/Nav";
 import Terminal from "@/components/Terminal.astro";
+import Blog from "@/components/Blog.astro";
 import Build from "@/components/Build.astro";
 import Concepts from "@/components/Concepts.astro";
-import Notes from "@/components/Notes.astro";
 import Projects from "@/components/Projects.astro";
 import Skills from "@/components/Skills.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
+import { withBase } from "@/components/ui";
+import { getPosts } from "@/lib/blog";
 
 export function getStaticPaths() {
   return locales.map((locale) => ({ params: { locale } }));
@@ -22,8 +24,10 @@ export function getStaticPaths() {
 
 const locale = Astro.params.locale as Locale;
 const dict = getDict(locale);
+const posts = await getPosts();
 ---
 <Base locale={locale} title={dict.meta.title} description={dict.meta.description} name={dict.brand.name}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={`${dict.brand.name} - ${dict.blog.pageTitle}`} href={withBase("/rss.xml")} />
   <a
     href="#main"
     class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink"
@@ -45,7 +49,7 @@ const dict = getDict(locale);
     <Concepts concepts={dict.concepts} />
     <Experience experience={dict.experience} />
     <Projects projects={dict.projects} />
-    {dict.notes.items.length > 0 && <Notes notes={dict.notes} />}
+    {posts.length > 0 && <Blog blog={dict.blog} posts={posts} locale={locale} />}
     <Contact contact={dict.contact} />
   </main>
   <Footer dict={dict} />

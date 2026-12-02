@@ -4,3 +4,9 @@ dist
 *.tsbuildinfo
 .DS_Store
 .next
+# Log+ build cache and downloaded post images (recreated on every build)
+.cache
+public/logplus-media
+# Local secrets (LOGPLUS_KEY etc.)
+.env
+.env.*

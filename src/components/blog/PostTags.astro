@@ -1,0 +1,9 @@
+---
+/** `#tag` chips; the first tag is the post's main topic and gets the pink tint. */
+const { tags, class: className = "", size = "md" } = Astro.props as { tags: string[]; class?: string; size?: "sm" | "md" };
+---
+<ul class:list={["flex flex-wrap gap-1.5", className]} aria-label="Tags">
+  {tags.map((t, i) => (
+    <li class:list={["ptag", i === 0 && "ptag-hi", size === "sm" && "ptag-sm"]}>#{t}</li>
+  ))}
+</ul>

@@ -11,7 +11,7 @@ export const my: DeepPartial<Dict> = {
     skills: "ကျွမ်းကျင်မှု",
     experience: "အတွေ့အကြုံ",
     projects: "လုပ်ငန်းများ",
-    notes: "မှတ်စုများ",
+    blog: "ဘလော့ဂ်",
     contact: "ဆက်သွယ်ရန်",
     menu: "မီနူး",
     downloadCv: "CV ဒေါင်းလုဒ်",
@@ -32,7 +32,7 @@ export const my: DeepPartial<Dict> = {
   skills: { eyebrow: "နေ့စဉ်အသုံးပြုသော ကိရိယာများ", title: "နည်းပညာကျွမ်းကျင်မှု" },
   experience: { eyebrow: "ရာထူးများနှင့် အလုပ်သင်ကာလများ", title: "အတွေ့အကြုံ" },
   projects: { eyebrow: "အင်ဂျင်နီယာလုပ်ငန်း လေ့လာမှုများ", title: "ရွေးချယ်ထားသော လုပ်ငန်းများ", placeholderLabel: "နမူနာ" },
-  notes: { eyebrow: "ရှင်းလင်းစွာ တွေးရန် ရေးသားခြင်း", title: "အင်ဂျင်နီယာမှတ်စုများ", placeholderLabel: "နမူနာ" },
+  blog: { eyebrow: "ရေးသားချက်များ", title: "နောက်ဆုံး ဘလော့ဂ်ပို့စ်များ", allPosts: "ပို့စ် {n} ခုလုံး", pageTitle: "ဘလော့ဂ်", tabs: { all: "ပို့စ်အားလုံး", shelves: "စာစင်များ" }, readPost: "ပို့စ်ဖတ်ရန်", latest: "နောက်ဆုံး", newLabel: "အသစ်", placeholderLabel: "နမူနာ", minRead: "မိနစ်", posts: "ပို့စ်", post: "ပို့စ်", onThisPage: "ဤစာမျက်နှာတွင်", copyLink: "လင့်ခ် ကူးရန်", copied: "ကူးပြီး", backToTop: "အပေါ်သို့", older: "ယခင်ပို့စ်", newer: "နောက်ပို့စ်" },
   contact: {
     eyebrow: "၂၄ နာရီအတွင်း ပြန်လည်ဖြေကြားပါမည်",
     title: "ဆက်သွယ်ရန်",

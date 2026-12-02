@@ -1,0 +1,53 @@
+---
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { getDict, locales, type Locale } from "@/content";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import BlogTabs from "@/components/blog/BlogTabs.astro";
+import PostIcon from "@/components/blog/PostIcon.astro";
+import { withBase } from "@/components/ui";
+import { getPosts, getShelves } from "@/lib/blog";
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const { blog } = getDict(locale);
+const posts = await getPosts();
+const shelves = await getShelves();
+---
+<BlogLayout locale={locale} title={blog.shelvesTitle} description={blog.shelvesDesc} path="blog/shelves/">
+  <div class="mx-auto w-full max-w-[64rem] px-5 sm:px-8">
+    <p class="blog-eyebrow">{blog.shelvesEyebrow}</p>
+    <h1 class="mt-5 font-display text-[clamp(3rem,8vw,4.5rem)] font-semibold leading-none tracking-tighter text-ink">{blog.shelvesTitle}</h1>
+    <p class="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-soft">{blog.shelvesDesc}</p>
+
+    <div class="mt-8"><BlogTabs blog={blog} locale={locale} current="shelves" posts={posts.length} shelves={shelves.length} /></div>
+
+    <div class="mt-14">
+      {shelves.map((s, i) => (
+        <section id={s.id} class:list={["scroll-mt-28", i > 0 && "mt-12 border-t border-rule pt-12"]} aria-labelledby={`shelf-${s.id}`}>
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 id={`shelf-${s.id}`} class="flex items-center gap-3.5 font-display text-[clamp(1.75rem,4vw,2.25rem)] font-medium tracking-tight text-ink">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" style={`background:hsl(${s.hue} 80% 66%);box-shadow:0 0 12px hsl(${s.hue} 80% 66% / .6)`} aria-hidden="true"></span>
+              {s.title}
+            </h2>
+            <span class="shrink-0 font-mono text-[13px] text-ink-faint">{s.posts.length} {s.posts.length === 1 ? blog.post : blog.posts}</span>
+          </div>
+          <p class="mt-3 max-w-[70ch] text-[16px] leading-relaxed text-ink-soft">{s.desc}</p>
+          <ol class="mt-6 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+            {s.posts.map((p) => (
+              <li>
+                <a href={withBase(`/${locale}/blog/${p.id}/`)} class="shelf-link group">
+                  <PostIcon post={p} size="sm" />
+                  <span class="flex-1 text-[16px] font-medium text-ink">{p.data.short ?? p.data.title}</span>
+                  <ArrowRight size={14} weight="regular" aria-hidden="true" className="post-row-arrow shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </div>
+</BlogLayout>

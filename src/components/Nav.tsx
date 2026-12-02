@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Briefcase, DownloadSimple, EnvelopeSimple, Folders, Rows, SidebarSimple, TerminalWindow, User, Wrench } from "@phosphor-icons/react/dist/ssr";
+import { Article, Briefcase, DownloadSimple, EnvelopeSimple, Folders, Rows, SidebarSimple, TerminalWindow, User, Wrench } from "@phosphor-icons/react/dist/ssr";
 import type { Dict, Locale } from "@/content";
 import { withBase } from "./ui";
 
@@ -12,14 +12,18 @@ export function Nav({
   brand,
   nav,
   controls,
+  page = "home",
 }: {
   locale: Locale;
   brand: Dict["brand"];
   nav: Dict["nav"];
   controls?: ReactNode;
+  /** On "blog" pages the section links point back to the home page and "Blogs" stays active. */
+  page?: "home" | "blog";
 }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("");
+  const home = page === "home";
+  const [active, setActive] = useState(home ? "" : "blog");
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const listRef = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<"top" | "side">("top");
@@ -35,18 +39,27 @@ export function Nav({
     try { localStorage.setItem("navmode", mode); } catch {}
   }, [mode]);
   const toggleMode = () => setMode((m) => (m === "top" ? "side" : "top"));
-  const icons: Record<string, typeof User> = { about: User, skills: Wrench, experience: Briefcase, projects: Folders, contact: EnvelopeSimple };
+  const icons: Record<string, typeof User> = { about: User, skills: Wrench, experience: Briefcase, projects: Folders, blog: Article, contact: EnvelopeSimple };
 
   const links = [
     { id: "about", label: nav.about },
     { id: "skills", label: nav.skills },
     { id: "experience", label: nav.experience },
     { id: "projects", label: nav.projects },
+    { id: "blog", label: nav.blog },
     { id: "contact", label: nav.contact },
-  ];
+  ].map((l) => ({
+    ...l,
+    // Home: in-page anchors (smooth-scrolled by motion.ts). Elsewhere: back to the home page,
+    // except "Blogs", which goes to the blog index.
+    href: home ? `#${l.id}` : withBase(l.id === "blog" ? `/${locale}/blog/` : `/${locale}/#${l.id}`),
+  }));
+  // Leaving the page needs a full load; the ClientRouter swap leaves page scripts bound to the old page.
+  const reload = home ? {} : { "data-astro-reload": "" };
 
   // Highlights the section in view. IntersectionObserver, not a scroll listener.
   useEffect(() => {
+    if (!home) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
@@ -105,7 +118,8 @@ export function Nav({
               <a
                 key={l.id}
                 data-id={l.id}
-                href={`#${l.id}`}
+                href={l.href}
+                {...reload}
                 aria-current={active === l.id ? "true" : undefined}
                 className={`relative rounded-full px-3.5 py-3.5 text-[15px] font-medium xl:px-6 xl:text-[16px] tracking-tight transition-colors duration-500 ${
                   active === l.id ? "text-ink" : "text-ink-soft hover:text-ink"
@@ -163,13 +177,13 @@ export function Nav({
             const Ico = icons[l.id] ?? User;
             const on = active === l.id;
             return (
-              <a key={l.id} href={`#${l.id}`} data-tip={l.label} aria-label={l.label} aria-current={on ? "true" : undefined} className="rail-btn">
+              <a key={l.id} href={l.href} {...reload} data-tip={l.label} aria-label={l.label} aria-current={on ? "true" : undefined} className="rail-btn">
                 <span aria-hidden="true" className="rail-pill" />
                 <Ico size={24} weight={on ? "fill" : "light"} />
               </a>
             );
           })}
-          <a href="#terminal" data-tip="Terminal" aria-label="Terminal" className="rail-btn">
+          <a href={home ? "#terminal" : withBase(`/${locale}/#terminal`)} {...reload} data-tip="Terminal" aria-label="Terminal" className="rail-btn">
             <span aria-hidden="true" className="rail-pill" />
             <TerminalWindow size={24} weight="light" />
           </a>
@@ -199,7 +213,8 @@ export function Nav({
           {links.map((l, i) => (
             <a
               key={l.id}
-              href={`#${l.id}`}
+              href={l.href}
+              {...reload}
               onClick={() => setOpen(false)}
               style={{ transitionDelay: open ? `${160 + i * 60}ms` : "0ms" }}
               className={`font-display text-5xl font-semibold tracking-tighter text-ink transition-all duration-700 ${ease} ${

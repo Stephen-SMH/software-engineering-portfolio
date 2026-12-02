@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Log+ calls GitHub's dispatches API when a post is published, updated, unpublished or
+  # deleted (Log+ Settings -> Connected sites -> Webhook). See LOGPLUS.md.
+  repository_dispatch:
+    types:
+      [logplus.post.published, logplus.post.updated, logplus.post.unpublished, logplus.post.deleted]
 
 permissions:
   contents: read
@@ -25,9 +30,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Last good copy of the Log+ posts and their images, used if Log+ is down mid-build.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/logplus
+            public/logplus-media
+          key: logplus-${{ github.run_id }}
+          restore-keys: logplus-
       - run: npm run build # astro build -> ./dist
         env:
           PUBLIC_GOATCOUNTER_CODE: stephen-account
+          # Optional. Without them the blog builds from src/posts/ only.
+          LOGPLUS_URL: ${{ vars.LOGPLUS_URL }}
+          LOGPLUS_KEY: ${{ secrets.LOGPLUS_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

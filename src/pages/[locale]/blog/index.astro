@@ -1,0 +1,171 @@
+---
+import { ArrowRight, CaretDown, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { getDict, locales, type Locale } from "@/content";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import BlogTabs from "@/components/blog/BlogTabs.astro";
+import PostRow from "@/components/blog/PostRow.astro";
+import { withBase } from "@/components/ui";
+import { getPosts, getShelves, isoDate, longDate, readMinutes, tagCounts } from "@/lib/blog";
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const { blog } = getDict(locale);
+const posts = await getPosts();
+const shelves = await getShelves();
+const tags = tagCounts(posts);
+const VISIBLE_TAGS = 8;
+/** The newest year lists every post; older years show this many until expanded. */
+const OLDER_YEAR_LIMIT = 3;
+
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))].sort((a, b) => b - a);
+const groups = years.map((y, i) => {
+  const list = posts.filter((p) => p.data.date.getUTCFullYear() === y);
+  return { year: y, list, limit: i === 0 ? list.length : OLDER_YEAR_LIMIT };
+});
+const latest = posts[0];
+---
+<BlogLayout locale={locale} title={blog.pageTitle} description={blog.pageDesc} path="blog/">
+  <div class="mx-auto w-full max-w-[64rem] px-5 sm:px-8">
+    <p class="blog-eyebrow">{blog.eyebrow}</p>
+    <h1 class="mt-5 font-display text-[clamp(3rem,8vw,4.5rem)] font-semibold leading-none tracking-tighter text-ink">{blog.pageTitle}</h1>
+    <p class="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-soft">{blog.pageDesc}</p>
+
+    <div class="mt-8"><BlogTabs blog={blog} locale={locale} current="all" posts={posts.length} shelves={shelves.length} /></div>
+
+    <!-- Search + tag filter. Without JS the list simply shows every post. -->
+    <div class="mt-8 flex flex-wrap items-center gap-2.5" data-blog-filters>
+      <label class="search-box w-full sm:w-[24rem]">
+        <MagnifyingGlass size={18} weight="regular" aria-hidden="true" className="shrink-0 text-ink-faint" />
+        <span class="sr-only">{blog.search.replace("{n}", String(posts.length))}</span>
+        <input type="search" data-blog-search placeholder={blog.search.replace("{n}", String(posts.length))} class="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-faint" />
+        <kbd class="hidden rounded-md px-1.5 font-mono text-[12px] text-ink-faint ring-1 ring-inset ring-rule sm:inline">/</kbd>
+      </label>
+      <div class="contents" role="group" aria-label="Filter by tag">
+        <button type="button" class="tchip" data-tag="" aria-pressed="true">{blog.allTags}</button>
+        {tags.map(([t, n], i) => (
+          <button type="button" class="tchip" data-tag={t} aria-pressed="false" data-more-tag={i >= VISIBLE_TAGS ? "" : undefined} hidden={i >= VISIBLE_TAGS}>
+            {t} <span class="font-mono text-[12px] text-ink-faint">{n}</span>
+          </button>
+        ))}
+        {tags.length > VISIBLE_TAGS && (
+          <button type="button" class="tchip tchip-ghost" data-more-toggle aria-expanded="false" data-more={blog.moreTags.replace("{n}", String(tags.length - VISIBLE_TAGS))} data-fewer={blog.fewerTags}>
+            {blog.moreTags.replace("{n}", String(tags.length - VISIBLE_TAGS))}
+          </button>
+        )}
+      </div>
+    </div>
+
+    {latest && (
+      <article class="feature-panel mt-12" data-feature>
+        <div class="relative z-[1] p-7 sm:p-10">
+          <p class="flex flex-wrap items-center gap-3 font-mono text-[13px] text-white/75">
+            <span class="latest-pill">{blog.latest}</span>
+            <time datetime={isoDate(latest.data.date)}>{longDate(latest.data.date, locale)}</time> · {readMinutes(latest)} {blog.minRead}
+          </p>
+          <h2 class="mt-5 max-w-[30ch] text-[clamp(1.75rem,4vw,2.25rem)] font-medium leading-tight tracking-tight text-white">{latest.data.title}</h2>
+          <p class="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-white/80">{latest.data.description}</p>
+          <a href={withBase(`/${locale}/blog/${latest.id}/`)} class="feature-btn mt-7">
+            {blog.readPost} <ArrowRight size={16} weight="regular" aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+    )}
+
+    <div class="mt-14" data-years>
+      {groups.map((g, gi) => (
+        <section class:list={["year-group", gi > 0 && "mt-10 border-t border-rule pt-10"]} data-year-group aria-labelledby={`y-${g.year}`}>
+          <div class="mb-4 flex items-center gap-3">
+            <h2 id={`y-${g.year}`} class="font-display text-[2.25rem] font-medium tracking-tight text-ink">{g.year}</h2>
+            <span class="rounded-full px-2.5 py-0.5 font-mono text-[12px] text-ink-faint ring-1 ring-inset ring-rule">{g.list.length} {g.list.length === 1 ? blog.post : blog.posts}</span>
+          </div>
+          <ul class="flex flex-col gap-1">
+            {g.list.map((p, i) => <PostRow post={p} locale={locale} blog={blog} hidden={i >= g.limit} />)}
+          </ul>
+          {g.list.length > g.limit && (
+            <div class="mt-6 flex justify-center">
+              <button type="button" class="pill-link" data-show-more>
+                {blog.showMore.replace("{n}", String(g.list.length - g.limit)).replace("{year}", String(g.year))}
+                <CaretDown size={14} weight="regular" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </section>
+      ))}
+      <p class="py-16 text-center text-ink-soft" data-no-results hidden>{blog.noResults}</p>
+    </div>
+  </div>
+</BlogLayout>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-blog-filters]");
+    if (!root) return;
+    const input = root.querySelector<HTMLInputElement>("[data-blog-search]")!;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-tag]")];
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-post]")];
+    const groups = [...document.querySelectorAll<HTMLElement>("[data-year-group]")];
+    const feature = document.querySelector<HTMLElement>("[data-feature]");
+    const empty = document.querySelector<HTMLElement>("[data-no-results]");
+    let tag = "";
+
+    const apply = () => {
+      const q = input.value.trim().toLowerCase();
+      const filtering = q !== "" || tag !== "";
+      for (const r of rows) {
+        const match = (!q || r.dataset.search!.includes(q)) && (!tag || r.dataset.tags!.split(" ").includes(tag));
+        // While filtering every match shows; otherwise older years stay collapsed until expanded.
+        r.hidden = !match || (!filtering && r.dataset.extra !== undefined);
+      }
+      let any = false;
+      for (const g of groups) {
+        const hasMatch = [...g.querySelectorAll<HTMLElement>("[data-post]")].some((r) => !r.hidden || (!filtering && r.dataset.extra !== undefined));
+        g.hidden = !hasMatch;
+        any ||= hasMatch;
+        const more = g.querySelector<HTMLElement>("[data-show-more]");
+        if (more) more.parentElement!.hidden = filtering || !g.querySelector("[data-extra]");
+      }
+      if (feature) feature.hidden = filtering;
+      if (empty) empty.hidden = any;
+    };
+
+    input.addEventListener("input", apply);
+    for (const c of chips)
+      c.addEventListener("click", () => {
+        tag = c.dataset.tag!;
+        for (const o of chips) o.setAttribute("aria-pressed", String(o === c));
+        apply();
+      });
+
+    root.querySelector<HTMLButtonElement>("[data-more-toggle]")?.addEventListener("click", (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      const open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      b.textContent = open ? b.dataset.fewer! : b.dataset.more!;
+      root.querySelectorAll<HTMLElement>("[data-more-tag]").forEach((t) => (t.hidden = !open));
+    });
+
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-show-more]"))
+      btn.addEventListener("click", () => {
+        const g = btn.closest("[data-year-group]")!;
+        g.querySelectorAll<HTMLElement>("[data-extra]").forEach((r) => {
+          r.removeAttribute("data-extra");
+          r.hidden = false;
+        });
+        btn.parentElement!.hidden = true;
+      });
+
+    // "/" jumps to search, like most docs sites.
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== "/" || t.closest("input, textarea, [contenteditable]")) return;
+      e.preventDefault();
+      input.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("astro:before-swap", () => document.removeEventListener("keydown", onKey), { once: true });
+  }
+  document.addEventListener("astro:page-load", init);
+</script>

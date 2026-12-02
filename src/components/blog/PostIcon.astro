@@ -1,0 +1,22 @@
+---
+import {
+  ArrowsLeftRight, BookOpen, CheckCircle, Clock, Database, FileText, GitBranch, HardDrives, Lightning,
+  MagnifyingGlass, MapPin, Plug, ShieldCheck, Sparkle, Stack, TerminalWindow, Trophy,
+} from "@phosphor-icons/react/dist/ssr";
+import { TONES, type Post } from "@/lib/blog";
+
+/** Icon names usable in a post's `icon` frontmatter. */
+const ICONS = {
+  sparkle: Sparkle, stack: Stack, check: CheckCircle, server: HardDrives, database: Database, shield: ShieldCheck,
+  lightning: Lightning, terminal: TerminalWindow, branch: GitBranch, file: FileText, search: MagnifyingGlass,
+  swap: ArrowsLeftRight, plug: Plug, trophy: Trophy, book: BookOpen, pin: MapPin, clock: Clock,
+};
+
+const { post, size = "md" } = Astro.props as { post: Post; size?: "sm" | "md" | "lg" };
+const Icon = ICONS[post.data.icon as keyof typeof ICONS] ?? Sparkle;
+const box = { sm: "h-8 w-8 rounded-lg", md: "h-10 w-10 rounded-xl", lg: "h-14 w-14 rounded-2xl" }[size];
+const px = { sm: 15, md: 18, lg: 22 }[size];
+---
+<span class:list={["pi-tile grid shrink-0 place-items-center", box]} style={`--h:${TONES[post.data.tone]}`} aria-hidden="true">
+  <Icon size={px} weight="regular" />
+</span>

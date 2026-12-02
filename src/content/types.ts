@@ -21,7 +21,7 @@ export interface Dict {
     skills: string;
     experience: string;
     projects: string;
-    notes: string;
+    blog: string;
     contact: string;
     menu: string;
     downloadCv: string;
@@ -109,19 +109,41 @@ export interface Dict {
       placeholder?: boolean;
     }[];
   };
-  notes: {
+  blog: {
     eyebrow: string;
     title: string;
+    /** "{n}" is replaced with the post count. */
+    allPosts: string;
+    pageTitle: string;
+    pageDesc: string;
+    tabs: { all: string; shelves: string; rss: string };
+    search: string;
+    allTags: string;
+    moreTags: string;
+    fewerTags: string;
+    latest: string;
+    readPost: string;
+    newLabel: string;
     placeholderLabel: string;
-    items: {
-      iso: string;
-      date: string;
-      read: string;
-      title: string;
-      desc: string;
-      tags: string[];
-      placeholder?: boolean;
-    }[];
+    minRead: string;
+    posts: string;
+    post: string;
+    /** "{n}" and "{year}" are replaced. */
+    showMore: string;
+    noResults: string;
+    shelvesEyebrow: string;
+    shelvesTitle: string;
+    shelvesDesc: string;
+    onThisPage: string;
+    readLabel: string;
+    minLeft: string;
+    copyLink: string;
+    copied: string;
+    backToTop: string;
+    older: string;
+    newer: string;
+    updated: string;
+    author: string;
   };
   contact: {
     eyebrow: string;

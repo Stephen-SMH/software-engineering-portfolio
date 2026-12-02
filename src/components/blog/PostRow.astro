@@ -1,0 +1,29 @@
+---
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import type { Dict, Locale } from "@/content";
+import { isoDate, readMinutes, shortDate, type Post } from "@/lib/blog";
+import { withBase } from "../ui";
+import PlaceholderPill from "../PlaceholderPill.astro";
+import PostIcon from "./PostIcon.astro";
+import PostTags from "./PostTags.astro";
+
+/** One line in the year list: icon, title, date and tags. */
+const { post: p, locale, blog, hidden = false } = Astro.props as { post: Post; locale: Locale; blog: Dict["blog"]; hidden?: boolean };
+const search = [p.data.title, p.data.description, ...p.data.tags].join(" ").toLowerCase();
+---
+<li data-post data-search={search} data-tags={p.data.tags.join(" ")} data-extra={hidden ? "" : undefined} hidden={hidden}>
+  <a href={withBase(`/${locale}/blog/${p.id}/`)} class="post-row group">
+    <PostIcon post={p} />
+    <span class="min-w-0 flex-1">
+      <span class="flex items-center gap-2 text-[17px] font-medium leading-snug text-ink">
+        {p.data.title}
+        <ArrowRight size={14} weight="regular" aria-hidden="true" className="post-row-arrow shrink-0" />
+      </span>
+      <span class="mt-1 flex flex-wrap items-center gap-2 font-mono text-[13px] text-ink-faint">
+        <time datetime={isoDate(p.data.date)}>{shortDate(p.data.date, locale)}</time> · {readMinutes(p)} {blog.minRead}
+        {p.data.placeholder && <PlaceholderPill label={blog.placeholderLabel} />}
+      </span>
+    </span>
+    <PostTags tags={p.data.tags.slice(0, 2)} size="sm" class="hidden justify-end sm:flex" />
+  </a>
+</li>

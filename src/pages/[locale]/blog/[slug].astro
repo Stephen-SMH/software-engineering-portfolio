@@ -1,0 +1,201 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUp, LinkSimple } from "@phosphor-icons/react/dist/ssr";
+import { render } from "astro:content";
+import { getDict, locales, type Locale } from "@/content";
+import BlogLayout from "@/layouts/BlogLayout.astro";
+import PlaceholderPill from "@/components/PlaceholderPill.astro";
+import PostTags from "@/components/blog/PostTags.astro";
+import { withBase } from "@/components/ui";
+import { getPosts, isoDate, longDate, readMinutes, SHELVES, type Post } from "@/lib/blog";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return locales.flatMap((locale) =>
+    posts.map((post, i) => ({
+      params: { locale, slug: post.id },
+      // Posts are newest first, so the next index is the older post.
+      props: { post, older: posts[i + 1], newer: posts[i - 1] },
+    })),
+  );
+}
+
+const { post, older, newer } = Astro.props as { post: Post; older?: Post; newer?: Post };
+const locale = Astro.params.locale as Locale;
+const { blog, brand } = getDict(locale);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const minutes = readMinutes(post);
+const shelf = SHELVES.find((s) => s.id !== "start-here" && s.slugs.includes(post.id));
+const blogHref = withBase(`/${locale}/blog/`);
+const initials = brand.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
+---
+<BlogLayout locale={locale} title={post.data.title} description={post.data.description} path={`blog/${post.id}/`}>
+  <div class="mx-auto grid w-full max-w-[72rem] grid-cols-[minmax(0,1fr)] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,46rem)_15rem] lg:justify-between">
+    <article data-post-body class="min-w-0">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-[14px] text-ink-soft">
+        <a href={blogHref} class="inline-flex items-center gap-1.5 hover:text-ink"><ArrowLeft size={14} aria-hidden="true" />{blog.pageTitle}</a>
+        {shelf && (<><span aria-hidden="true" class="text-ink-faint">/</span><a href={withBase(`/${locale}/blog/shelves/#${shelf.id}`)} class="hover:text-ink">{shelf.title}</a></>)}
+      </nav>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <PostTags tags={post.data.tags} size="sm" />
+        {post.data.placeholder && <PlaceholderPill label={blog.placeholderLabel} />}
+      </div>
+      <h1 class="mt-5 font-display text-[clamp(2.25rem,6vw,3.5rem)] font-semibold leading-[1.08] tracking-tighter text-ink">{post.data.title}</h1>
+      <p class="mt-5 max-w-[60ch] text-lg leading-relaxed text-ink-soft">{post.data.description}</p>
+
+      <div class="mt-7 flex items-center gap-3">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-[color:var(--accent-soft)] text-[13px] font-semibold text-[color:var(--accent-soft-ink)]" aria-hidden="true">{initials}</span>
+        <div>
+          <p class="text-[15px] font-medium text-ink">{blog.author}</p>
+          <p class="font-mono text-[12.5px] text-ink-faint"><time datetime={isoDate(post.data.date)}>{longDate(post.data.date, locale)}</time> · {minutes} {blog.minRead}</p>
+        </div>
+      </div>
+
+      {post.data.cover && (
+        <div class="feature-panel mt-8 grid min-h-[14rem] place-items-center p-8" aria-hidden="true">
+          <ol class="relative z-[1] flex flex-wrap items-center justify-center gap-2.5">
+            {post.data.cover.map((step, i) => (
+              <>
+                {i > 0 && <li class="text-white/60"><ArrowRight size={14} /></li>}
+                <li class:list={["cover-step", i === post.data.coverFocus && "cover-step-on"]}>{step}</li>
+              </>
+            ))}
+          </ol>
+        </div>
+      )}
+
+      <div class="prose-post mt-10">
+        <Content />
+      </div>
+
+      <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-6">
+        <PostTags tags={post.data.tags} size="sm" />
+        {post.data.updated && <p class="font-mono text-[12.5px] text-ink-faint">{blog.updated} <time datetime={isoDate(post.data.updated)}>{longDate(post.data.updated, locale)}</time></p>}
+      </div>
+
+      {(older || newer) && (
+        <nav aria-label="More posts" class="mt-8 grid gap-4 sm:grid-cols-2">
+          {older ? (
+            <a href={withBase(`/${locale}/blog/${older.id}/`)} class="pn-card">
+              <span class="flex items-center gap-1.5 text-[13px] text-ink-faint"><ArrowLeft size={13} aria-hidden="true" />{blog.older}</span>
+              <span class="mt-1.5 font-medium text-[color:var(--accent-soft-ink)]">{older.data.title}</span>
+            </a>
+          ) : <span class="hidden sm:block" />}
+          {newer && (
+            <a href={withBase(`/${locale}/blog/${newer.id}/`)} class="pn-card sm:text-right">
+              <span class="flex items-center gap-1.5 text-[13px] text-ink-faint sm:justify-end">{blog.newer}<ArrowRight size={13} aria-hidden="true" /></span>
+              <span class="mt-1.5 font-medium text-[color:var(--accent-soft-ink)]">{newer.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+
+    {toc.length > 0 && (
+      <aside class="hidden lg:block">
+        <div class="sticky top-32">
+          <nav aria-label={blog.onThisPage} class="toc-card">
+            <p class="px-3 font-mono text-[11.5px] uppercase tracking-[0.14em] text-ink-faint">{blog.onThisPage}</p>
+            <ol class="mt-3 flex flex-col gap-0.5">
+              {toc.map((h) => (
+                <li><a href={`#${h.slug}`} data-toc={h.slug} class:list={["toc-link", h.depth === 3 && "toc-sub"]}>{h.text}</a></li>
+              ))}
+            </ol>
+            <div class="mt-5 px-3">
+              <div class="flex justify-between font-mono text-[11.5px] text-ink-faint">
+                <span><span data-read-pct>0</span>% {blog.readLabel}</span>
+                <span><span data-read-left>{minutes}</span> {blog.minLeft}</span>
+              </div>
+              <div class="mt-2 h-1 overflow-hidden rounded-full bg-[color:var(--rule)]">
+                <div data-read-bar class="h-full w-full origin-left scale-x-0 rounded-full" style="background:linear-gradient(90deg,hsl(326 85% 66%),hsl(262 80% 62%))"></div>
+              </div>
+            </div>
+          </nav>
+          <div class="mt-4 flex items-center gap-2">
+            <button type="button" class="pill-link !min-h-10 !px-4 !text-[13px]" data-copy-link data-label={blog.copyLink} data-done={blog.copied}>
+              <LinkSimple size={14} aria-hidden="true" /><span>{blog.copyLink}</span>
+            </button>
+            <a href="#main" class="pill-link !min-h-10 !w-10 !justify-center !px-0" aria-label={blog.backToTop}><ArrowUp size={14} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </aside>
+    )}
+  </div>
+</BlogLayout>
+
+<script>
+  function init() {
+    const body = document.querySelector<HTMLElement>("[data-post-body]");
+    if (!body) return;
+    const cleanups: Array<() => void> = [];
+
+    // Reading progress + "min left".
+    const pct = document.querySelector<HTMLElement>("[data-read-pct]");
+    const left = document.querySelector<HTMLElement>("[data-read-left]");
+    const bar = document.querySelector<HTMLElement>("[data-read-bar]");
+    const total = Number(left?.textContent ?? 0);
+    const onScroll = () => {
+      const r = body.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = Math.min(1, Math.max(0, span > 0 ? -r.top / span : 1));
+      if (pct) pct.textContent = String(Math.round(p * 100));
+      if (left) left.textContent = String(Math.max(0, Math.ceil(total * (1 - p))));
+      if (bar) bar.style.transform = `scaleX(${p})`;
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    cleanups.push(() => removeEventListener("scroll", onScroll));
+    onScroll();
+
+    // Highlight the section being read.
+    const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")].map((a) => [a.dataset.toc!, a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a, id) => a.toggleAttribute("aria-current", id === e.target.id));
+        }
+      },
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+    links.forEach((_, id) => {
+      const h = document.getElementById(id);
+      if (h) io.observe(h);
+    });
+    cleanups.push(() => io.disconnect());
+
+    // Copy link.
+    const copy = document.querySelector<HTMLButtonElement>("[data-copy-link]");
+    copy?.addEventListener("click", async () => {
+      const label = copy.querySelector("span")!;
+      try {
+        await navigator.clipboard.writeText(location.href.split("#")[0]);
+        label.textContent = copy.dataset.done!;
+        setTimeout(() => (label.textContent = copy.dataset.label!), 1600);
+      } catch {}
+    });
+
+    // Copy button on every code block.
+    body.querySelectorAll<HTMLPreElement>(".prose-post pre").forEach((pre) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "code-copy";
+      b.textContent = "Copy";
+      b.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+          b.textContent = "Copied";
+          setTimeout(() => (b.textContent = "Copy"), 1600);
+        } catch {}
+      });
+      // Wrapped so the button stays put while a long line scrolls sideways.
+      const wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      pre.before(wrap);
+      wrap.append(pre, b);
+    });
+
+    document.addEventListener("astro:before-swap", () => cleanups.forEach((f) => f()), { once: true });
+  }
+  document.addEventListener("astro:page-load", init);
+</script>
