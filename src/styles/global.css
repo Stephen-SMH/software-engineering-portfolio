@@ -1380,3 +1380,208 @@ html:not([data-navmode="side"]) [data-nav-side] { display: none !important; }
 :root[data-theme="light"] .prose-post .post-stats > div:nth-child(2) b { color: hsl(262 55% 42%); }
 :root[data-theme="light"] .prose-post .post-stats > div:nth-child(3) b { color: hsl(205 70% 32%); }
 .prose-post .post-stats span { display: block; margin-top: .2rem; font-size: 13.5px; color: var(--ink-faint); }
+
+/* ==========================================================================
+   VANILLA — plain black and white (Resend / Clerk / Diagram+ v2 look).
+   <html data-style="vanilla"> sits on top of data-theme, so Vanilla has a light
+   and a dark side. Set before paint in Base.astro; toggled in src/scripts/theme.ts.
+   Contrast (WCAG): dark #ededed / #a1a1a1 / #8f8f8f on #0a0a0a = 17.0 / 7.6 / 6.1;
+   light #0a0a0a / #525252 / #666666 on #ffffff = 19.8 / 7.8 / 5.7 (5.3 on #f5f5f5).
+   ========================================================================== */
+.style-icon-colour { display: none; }
+:root[data-style="vanilla"] .style-icon-colour { display: block; }
+:root[data-style="vanilla"] .style-icon-vanilla { display: none; }
+[data-style-toggle][aria-pressed="true"] { color: var(--ink); }
+
+/* ---- Tokens ---- */
+:root[data-style="vanilla"] {
+  --paper: #0a0a0a;
+  --paper-raised: #111111;
+  --paper-sunken: #171717;
+  --ink: #ededed;
+  --ink-soft: #a1a1a1;
+  --ink-faint: #8f8f8f;
+  --rule: rgba(255, 255, 255, 0.1);
+  --core: #111111;
+  --core-hi: rgba(255, 255, 255, 0.04);
+  --bezel-shell: transparent;
+  --bezel-ring: rgba(255, 255, 255, 0.12);
+  --glass: rgba(10, 10, 10, 0.78);
+  --glow: transparent;
+  --grain: 0;
+  --v-accent: #ededed;
+  --v-accent-ink: #0a0a0a;
+  --v-accent-soft: rgba(255, 255, 255, 0.08);
+  --v-accent-soft-ink: #ededed;
+  --v-panel: #111111;
+  --v-panel-ring: rgba(255, 255, 255, 0.1);
+  --v-dot: rgba(255, 255, 255, 0.1);
+  --v-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --accent: var(--v-accent);
+  --accent-ink: var(--v-accent-ink);
+  --accent-soft: var(--v-accent-soft);
+  --accent-soft-ink: var(--v-accent-soft-ink);
+  --warning-soft: rgba(255, 255, 255, 0.12);
+  --warning-soft-ink: #ededed;
+  --violet: #d4d4d4;
+  --violet-ink: #0a0a0a;
+  --orange: #a3a3a3;
+  --orange-ink: #0a0a0a;
+  --orange-soft: rgba(255, 255, 255, 0.08);
+  --orange-soft-ink: #d4d4d4;
+  --shadow: var(--v-shadow);
+}
+:root[data-style="vanilla"][data-theme="light"] {
+  --paper: #ffffff;
+  --paper-raised: #ffffff;
+  --paper-sunken: #f5f5f5;
+  --ink: #0a0a0a;
+  --ink-soft: #525252;
+  --ink-faint: #666666;
+  --rule: rgba(0, 0, 0, 0.09);
+  --core: #ffffff;
+  --core-hi: rgba(255, 255, 255, 1);
+  --bezel-ring: rgba(0, 0, 0, 0.1);
+  --glass: rgba(255, 255, 255, 0.82);
+  --v-accent: #0a0a0a;
+  --v-accent-ink: #ffffff;
+  --v-accent-soft: rgba(0, 0, 0, 0.05);
+  --v-accent-soft-ink: #0a0a0a;
+  --v-panel: #0a0a0a;
+  --v-panel-ring: rgba(0, 0, 0, 0.1);
+  --v-dot: rgba(0, 0, 0, 0.12);
+  --v-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -20px rgba(0, 0, 0, 0.18);
+  --warning-soft: rgba(0, 0, 0, 0.08);
+  --warning-soft-ink: #0a0a0a;
+  --violet: #404040;
+  --violet-ink: #ffffff;
+  --orange: #525252;
+  --orange-ink: #ffffff;
+  --orange-soft: rgba(0, 0, 0, 0.05);
+  --orange-soft-ink: #404040;
+}
+/* Sections that tint their own accent (pink build palette, per-job hues) go neutral too. */
+:root[data-style="vanilla"] :is(.cs-theme, .mock-theme) {
+  --accent: var(--v-accent);
+  --accent-ink: var(--v-accent-ink);
+  --accent-soft: var(--v-accent-soft);
+  --accent-soft-ink: var(--v-accent-soft-ink);
+}
+
+/* ---- Base ---- */
+:root[data-style="vanilla"] .grain,
+:root[data-style="vanilla"] :is(.hero-orb-a, .hero-orb-b, .cs-blob, .bl-glow, .tm-orb, .tm-spark, .sk-glow) { display: none; }
+:root[data-style="vanilla"] .progress { background: var(--ink); }
+:root[data-style="vanilla"] :focus-visible,
+:root[data-style="vanilla"] .nav-top :is(a, button):focus-visible { outline-color: var(--ink); }
+
+/* Dotted canvas instead of the glowing grid (Diagram+ v2). */
+:root[data-style="vanilla"] :is(.grid-backdrop, .core-grid) {
+  background-image: radial-gradient(circle, var(--v-dot) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+:root[data-style="vanilla"] .core-accent { background-image: none; }
+
+/* ---- Surfaces: one hairline card, no double bezel, no glow ---- */
+:root[data-style="vanilla"] .bezel { padding: 0; border-radius: 1rem; background: transparent; box-shadow: none; }
+:root[data-style="vanilla"] .bezel-core { border-radius: 1rem; box-shadow: var(--v-shadow); }
+:root[data-style="vanilla"] .bezel-lift:hover { box-shadow: none; }
+:root[data-style="vanilla"] .bezel-lift:hover .bezel-core { box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 28%, transparent); }
+:root[data-style="vanilla"] .bezel-core::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--ink) 5%, transparent), transparent 62%); }
+:root[data-style="vanilla"] :is(.hero-float, .card-float)::before { display: none; }
+:root[data-style="vanilla"] .glass {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 0 1px var(--rule), 0 8px 24px -16px rgba(0, 0, 0, 0.35);
+}
+
+/* ---- Buttons: solid ink primary, outline secondary, squarer corners ---- */
+:root[data-style="vanilla"] :is(.btn, .pill-link, .feature-btn, .ft-top, .tchip, .btab, .search-box) { border-radius: 0.625rem; }
+:root[data-style="vanilla"] .btn-icon { border-radius: 0.4rem; }
+:root[data-style="vanilla"] :is(.btn-primary, .hero-cta.btn-primary) { background: var(--accent); color: var(--accent-ink); box-shadow: none; filter: none; }
+:root[data-style="vanilla"] :is(.btn-primary, .hero-cta.btn-primary):hover { background: color-mix(in oklab, var(--accent) 84%, var(--paper)); filter: none; }
+:root[data-style="vanilla"] :is(.btn-primary, .hero-cta.btn-primary) .btn-icon { background: color-mix(in oklab, var(--accent-ink) 16%, transparent); color: var(--accent-ink); }
+:root[data-style="vanilla"] :is(.btn-ghost, .hero-cta-ghost.btn-ghost) { background: var(--paper-raised); border: 0; box-shadow: inset 0 0 0 1px var(--bezel-ring); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-style="vanilla"] .btn-ghost:hover { background: var(--paper-sunken); }
+
+/* ---- Small labels: rounded-md tags instead of glowing pills ---- */
+:root[data-style="vanilla"] :is(.eyebrow, .hero-badge, .hero-chip, .cs-pill, .ptag, .new-pill, .latest-pill, .tm-chip) { border-radius: 0.375rem; }
+:root[data-style="vanilla"] .hero-badge { background: var(--paper-raised); border-color: var(--bezel-ring); color: var(--ink-soft); }
+:root[data-style="vanilla"] .hero-chip { background: var(--paper-raised); border-color: var(--bezel-ring); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-style="vanilla"] .hero-chip-main { background: var(--ink); color: var(--paper); border-color: transparent; box-shadow: none; }
+:root[data-style="vanilla"] .cs-pill { background: var(--paper-sunken); color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--rule); }
+:root[data-style="vanilla"] .kw-tech { color: var(--ink); background: var(--paper-sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+:root[data-style="vanilla"] .kw-key { color: var(--ink); background: linear-gradient(transparent 62%, color-mix(in oklab, var(--ink) 14%, transparent) 62%); }
+:root[data-style="vanilla"] .logo-mono { background: var(--ink) !important; color: var(--paper); box-shadow: none; --tw-ring-color: transparent; }
+
+/* ---- Nav (top bar + side rail) ---- */
+:root[data-style="vanilla"] .tn-bar { border-radius: 0.875rem; }
+:root[data-style="vanilla"] .nav-top :is(a, button, [role="group"]) { border-radius: 0.5rem; }
+:root[data-style="vanilla"] .tn-tilde { color: var(--ink-faint); text-shadow: none; }
+:root[data-style="vanilla"] .tn-active { border-radius: 0.5rem; background: var(--paper-sunken); box-shadow: inset 0 0 0 1px var(--bezel-ring); }
+:root[data-style="vanilla"] :is(.nav-top, .rail-controls) [role="group"] a[aria-current="true"] { background: var(--ink); color: var(--paper); }
+:root[data-style="vanilla"] .rail { --r-bg: var(--paper); --r-bd: var(--rule); --r-fg: var(--ink-soft); --r-fg-hi: var(--ink); --r-hover: var(--paper-sunken); --r-sep: var(--rule); background: var(--paper); box-shadow: none; }
+:root[data-style="vanilla"] .rail-controls { --ink: inherit; --ink-soft: inherit; }
+:root[data-style="vanilla"] .rail-pill { background: var(--ink); }
+:root[data-style="vanilla"] :is(.rail-cta, .rail-cta:hover) { background: var(--ink) !important; color: var(--paper) !important; }
+:root[data-style="vanilla"] .rail-mark { background: var(--ink) !important; color: var(--paper); border-radius: 0.6rem; }
+
+/* ---- Experience timeline ---- */
+:root[data-style="vanilla"] .cs-line::before { background: var(--rule); opacity: 1; }
+:root[data-style="vanilla"] .cs-dot { background: var(--ink); box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rule); }
+:root[data-style="vanilla"] .cs-glass { background: var(--paper-raised) !important; }
+:root[data-style="vanilla"] .cs-tile { background: var(--ink); color: var(--paper) !important; box-shadow: none; }
+/* Per-job showcase: dotted canvas, phones and mascots in greyscale. */
+:root[data-style="vanilla"] .stage {
+  border-radius: 1.25rem;
+  background: var(--paper-sunken) radial-gradient(circle, var(--v-dot) 1px, transparent 1.2px) 0 0 / 22px 22px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  filter: grayscale(1);
+}
+
+/* ---- Always-dark scene panels (Build, Skills, terminal, Contact, footer, blog feature):
+   plain black with a hairline, and their illustrations drawn in greyscale. ---- */
+:root[data-style="vanilla"] :is(.bl-stage, .sk-wrap, .ct-wrap, .ft-wrap, .tm-stage, .feature-panel) {
+  background: var(--v-panel);
+  box-shadow: 0 0 0 1px var(--v-panel-ring);
+  border-radius: 1.25rem;
+  filter: grayscale(1);
+}
+:root[data-style="vanilla"] :is(.sk-wrap, .ct-wrap, .ft-wrap, .tm-stage, .feature-panel)::after { display: none; }
+:root[data-style="vanilla"] [data-build-inner] > :first-child { background: #111111 !important; }
+:root[data-style="vanilla"] :is(.sk-phone, .ct-phone)::before { background: rgba(255, 255, 255, 0.22); }
+:root[data-style="vanilla"] .sk-fill { background: #ffffff; }
+:root[data-style="vanilla"] .ct-user { background: #ffffff; color: #0a0a0a; }
+:root[data-style="vanilla"] .ct-reply { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.24); }
+:root[data-style="vanilla"] .ct-reply:hover { background: rgba(255, 255, 255, 0.16); }
+:root[data-style="vanilla"] .ct-method:hover { border-color: rgba(255, 255, 255, 0.4); }
+:root[data-style="vanilla"] .tm-live { --pink: #ffffff; --violet: #d4d4d4; --sky: #e5e5e5; --green: #d4d4d4; --amber: #ffffff; }
+:root[data-style="vanilla"] .tm-glow { box-shadow: none; animation: none; }
+:root[data-style="vanilla"] .tm-glow::before,
+:root[data-style="vanilla"] .tm-glow::after { display: none; }
+:root[data-style="vanilla"] :is(.tm-b, .tm-big .tm-prompt, .tm-big .tm-link) { text-shadow: none; }
+:root[data-style="vanilla"] .tm-big .tm-chip:hover { background: rgba(255, 255, 255, 0.14); box-shadow: none; }
+:root[data-style="vanilla"] .mb-key-on { background: #ffffff; color: #0a0a0a; box-shadow: 0 1px 0 #0b0b0f; }
+:root[data-style="vanilla"] :is(.mb-deck, .mb-kb) { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+:root[data-style="vanilla"] .mb-kb { box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.4); }
+
+/* ---- Tech ticker: monochrome logos on plain chips ---- */
+:root[data-style="vanilla"] .tk-pill { border-radius: 0.75rem; background: var(--paper-raised); border-color: var(--bezel-ring); box-shadow: none; animation: none; }
+:root[data-style="vanilla"] .tk-icon { color: var(--ink); filter: grayscale(1); }
+
+/* ---- Blog ---- */
+:root[data-style="vanilla"] .blog-eyebrow { color: var(--ink-faint); }
+:root[data-style="vanilla"] .pi-tile { background: var(--paper-sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+:root[data-style="vanilla"] .post-card { border-radius: 1rem; box-shadow: var(--v-shadow); }
+:root[data-style="vanilla"] .post-card:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 28%, transparent); }
+:root[data-style="vanilla"] .post-card-hi { box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 28%, transparent); }
+:root[data-style="vanilla"] .tchip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+:root[data-style="vanilla"] .tchip[aria-pressed="true"] span { color: color-mix(in oklab, var(--paper) 72%, transparent); }
+:root[data-style="vanilla"] .latest-pill { color: #ffffff; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+:root[data-style="vanilla"] .cover-step-on { background: #ffffff; color: #0a0a0a; box-shadow: none; }
+:root[data-style="vanilla"] .toc-card,
+:root[data-style="vanilla"] .pn-card { box-shadow: var(--v-shadow); }
+:root[data-style="vanilla"] .prose-post strong,
+:root[data-style="vanilla"] .prose-post .post-stats b,
+:root[data-style="vanilla"][data-theme="light"] .prose-post .post-stats b { color: var(--ink) !important; }
+:root[data-style="vanilla"] [data-read-bar] { background: var(--ink) !important; }

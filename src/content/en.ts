@@ -25,6 +25,7 @@ export const en: Dict = {
     downloadCv: "Download CV",
     switchLanguage: "Switch language",
     toggleTheme: "Toggle light / dark theme",
+    toggleStyle: "Vanilla mode: plain black and white",
     skip: "Skip to content",
   },
   hero: {

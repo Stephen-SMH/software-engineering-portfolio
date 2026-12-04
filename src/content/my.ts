@@ -17,6 +17,7 @@ export const my: DeepPartial<Dict> = {
     downloadCv: "CV ဒေါင်းလုဒ်",
     switchLanguage: "ဘာသာစကား ပြောင်းရန်",
     toggleTheme: "အလင်း / အမှောင် အသွင် ပြောင်းရန်",
+    toggleStyle: "Vanilla မုဒ်: အဖြူ အမည်း ရိုးရိုး",
     skip: "အကြောင်းအရာသို့ ကျော်သွားရန်",
   },
   hero: { viewWork: "လုပ်ငန်းများ ကြည့်ရန်", downloadCv: "CV ဒေါင်းလုဒ်" },

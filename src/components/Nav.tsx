@@ -169,7 +169,7 @@ export function Nav({
 
       <aside data-nav-side aria-label="Primary" className="nav-side rail fixed inset-y-0 left-0 z-50 hidden w-[72px] flex-col items-center py-3 lg:flex">
         <a href={withBase(`/${locale}/`)} data-astro-reload="" data-tip={brand.handle} className="rail-btn rail-logo">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl text-[16px] font-semibold text-white" style={{ background: "linear-gradient(135deg,#f472b6,#6366f1)" }}>S</span>
+          <span className="rail-mark grid h-10 w-10 place-items-center rounded-2xl text-[16px] font-semibold text-white" style={{ background: "linear-gradient(135deg,#f472b6,#6366f1)" }}>S</span>
         </a>
         <i className="rail-sep" aria-hidden="true" />
         <nav className="flex flex-1 flex-col items-center gap-2" aria-label="Sections">

@@ -1,0 +1,19 @@
+---
+import { IceCream, Palette } from "@phosphor-icons/react/dist/ssr";
+
+const { label } = Astro.props as { label: string };
+---
+<!-- Vanilla mode: plain black and white. Icon swap is pure CSS (global.css, VANILLA);
+     the click and aria-pressed are handled in src/scripts/theme.ts. -->
+<button
+  type="button"
+  data-style-toggle
+  aria-pressed="false"
+  aria-label={label}
+  title={label}
+  class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-soft transition-colors duration-500 hover:bg-ink/10 hover:text-ink active:scale-95"
+>
+  <!-- Shows the style you would switch TO: ice cream while in colour, palette while Vanilla. -->
+  <IceCream size={18} weight="light" className="style-icon-vanilla" aria-hidden="true" />
+  <Palette size={18} weight="light" className="style-icon-colour" aria-hidden="true" />
+</button>

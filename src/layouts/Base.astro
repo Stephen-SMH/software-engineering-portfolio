@@ -27,6 +27,7 @@ const boot = `(function(){
   function apply(d){
     var t="dark";try{var s=localStorage.getItem("theme");if(s==="light"||s==="dark")t=s}catch(e){}
     d.dataset.theme=t;d.classList.add("js");
+    try{if(localStorage.getItem("style")==="vanilla")d.dataset.style="vanilla";else delete d.dataset.style}catch(e){}
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("motion");
   }
   var d=document.documentElement;apply(d);

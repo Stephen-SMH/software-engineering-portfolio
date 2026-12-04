@@ -5,6 +5,7 @@ import Footer from "@/components/Footer.astro";
 import LangSwitcher from "@/components/LangSwitcher.astro";
 import { Nav } from "@/components/Nav";
 import ThemeToggle from "@/components/ThemeToggle.astro";
+import StyleToggle from "@/components/StyleToggle.astro";
 import { withBase } from "@/components/ui";
 
 /** Shell for every page under /[locale]/blog/: same nav and footer as the home page. */
@@ -29,6 +30,7 @@ const dict = getDict(locale);
     <Fragment slot="controls">
       <LangSwitcher current={locale} label={dict.nav.switchLanguage} path={path} />
       <ThemeToggle label={dict.nav.toggleTheme} />
+      <StyleToggle label={dict.nav.toggleStyle} />
     </Fragment>
   </Nav>
   <main id="main" class="cs-theme pb-24 pt-32 sm:pt-40">

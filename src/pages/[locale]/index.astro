@@ -15,6 +15,7 @@ import Concepts from "@/components/Concepts.astro";
 import Projects from "@/components/Projects.astro";
 import Skills from "@/components/Skills.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
+import StyleToggle from "@/components/StyleToggle.astro";
 import { withBase } from "@/components/ui";
 import { getPosts } from "@/lib/blog";
 
@@ -38,6 +39,7 @@ const posts = await getPosts();
     <Fragment slot="controls">
       <LangSwitcher current={locale} label={dict.nav.switchLanguage} />
       <ThemeToggle label={dict.nav.toggleTheme} />
+      <StyleToggle label={dict.nav.toggleStyle} />
     </Fragment>
   </Nav>
   <main id="main">

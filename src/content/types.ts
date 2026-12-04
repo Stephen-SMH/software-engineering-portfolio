@@ -27,6 +27,7 @@ export interface Dict {
     downloadCv: string;
     switchLanguage: string;
     toggleTheme: string;
+    toggleStyle: string;
     skip: string;
   };
   hero: {

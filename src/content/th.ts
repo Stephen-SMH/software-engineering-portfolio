@@ -17,6 +17,7 @@ export const th: DeepPartial<Dict> = {
     downloadCv: "ดาวน์โหลด CV",
     switchLanguage: "เปลี่ยนภาษา",
     toggleTheme: "สลับธีมสว่าง / มืด",
+    toggleStyle: "โหมดวานิลลา: ขาวดำเรียบ ๆ",
     skip: "ข้ามไปยังเนื้อหา",
   },
   hero: { viewWork: "ดูผลงาน", downloadCv: "ดาวน์โหลด CV" },
